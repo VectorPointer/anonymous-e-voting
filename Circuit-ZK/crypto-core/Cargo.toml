@@ -1,0 +1,80 @@
+[package]
+name = "crypto-core"
+version = "0.1.1"
+edition = "2021"
+description = "Fixed-parameter cryptographic runtime for the PTI voting protocol"
+license = "MIT"
+repository = "https://github.com/Zipesc/PTI-Project"
+
+[lints]
+workspace = true
+
+[lib]
+# Required for WebAssembly compilation.
+crate-type = ["cdylib", "rlib"]
+
+# IMPU: perdon era una prueba <3 ya lo dejo por defecto para que comprima
+
+[[bench]]
+name = "vote_pipeline"
+harness = false
+
+[[bench]]
+name = "component_costs"
+harness = false
+
+[[bench]]
+name = "merkle_memory"
+harness = false
+
+[[bench]]
+name = "scaling"
+harness = false
+
+[dependencies]
+# Rust ↔ JavaScript bridge
+wasm-bindgen = "0.2.115"
+js-sys = "0.3"
+borsh = { version = "1.6", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+argon2 = "0.5"
+chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
+zeroize = "1.8"
+
+# IMPORTANT: Browser-safe CSPRNG.
+# This stays on getrandom 0.2 because ark-std 0.5 still depends on rand 0.8,
+# which in turn unifies on getrandom 0.2. The "js" feature routes that shared
+# getrandom version through the Web Crypto API instead of the OS for wasm.
+getrandom = { version = "0.2", features = ["js"] }
+
+# Random number generator (used in Groth16 prover).
+# This stays on rand 0.8 because ark-std 0.5 is still pinned there. `std`
+# already enables `getrandom` in rand 0.8, so we keep the feature list aligned
+# with the public rand feature surface and let the direct `getrandom`
+# dependency above carry the wasm `js` backend toggle.
+rand = { version = "0.8", default-features = false, features = ["std", "std_rng"] }
+
+# SNARK proof system: Groth16 over BN254
+# Same curve used by Ethereum's precompiles and the Semaphore/Tornado protocol.
+ark-bn254        = { version = "0.5", default-features = false, features = ["curve"] }
+ark-groth16      = { version = "0.5", default-features = false, features = ["r1cs"] }
+ark-r1cs-std     = { version = "0.5", default-features = false }
+ark-relations    = { version = "0.5", default-features = false }
+ark-ff           = { version = "0.5", default-features = false }
+ark-serialize    = { version = "0.5", default-features = false, features = ["derive"] }
+ark-snark        = { version = "0.5", default-features = false }
+ark-std          = { version = "0.5", default-features = false, features = ["std"] }
+ark-ec           = { version = "0.5", default-features = false }
+# Baby JubJub: Edwards curve defined over BN254 Fr, so pk coords are native Fr elements.
+# This avoids all non-native arithmetic (~6990 constraints vs ~5M for P-384).
+ark-ed-on-bn254  = { version = "0.5", default-features = false, features = ["r1cs"] }
+# Poseidon2 BN254 parameters.
+zkhash           = { version = "0.2", default-features = false }
+# SHA-256: protocol domain separators.
+sha2 = { version = "0.11", default-features = false }
+# Hex encoding used in the Solidity VK exporter.
+hex = "0.4"
+
+[dev-dependencies]
+hex        = "0.4"

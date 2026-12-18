@@ -1,0 +1,45 @@
+{
+  "name": "isego-auditor-explorer",
+  "private": true,
+  "version": "0.0.0",
+  "description": "ISEGO on-chain audit workspace served as a dedicated auditor subdomain.",
+  "type": "module",
+  "scripts": {
+    "setup": "node ../scripts/module-setup.mjs Blockchain",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "docker:build": "docker compose build",
+    "docker:start": "docker compose up -d",
+    "docker:stop": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:status": "docker compose ps",
+    "start": "bash ./dev.sh start",
+    "stop": "bash ./dev.sh stop",
+    "restart": "bash ./dev.sh restart",
+    "status": "bash ./dev.sh status",
+    "logs": "bash ./dev.sh logs",
+    "deploy": "bash ./Blockchain-VPN/deploy-vote-stack.sh --reuse-besu",
+    "bench:besu": "node ./Blockchain-VPN/benchmarks/run-besu-benchmarks.mjs --profile safe",
+    "bench:besu:quick": "node ./Blockchain-VPN/benchmarks/run-besu-benchmarks.mjs --profile quick",
+    "bench:besu:full": "node ./Blockchain-VPN/benchmarks/run-besu-benchmarks.mjs --profile full --allow-heavy",
+    "clean:besu": "docker rm -f $(docker ps -aq --filter 'label=pti-project=besu-local') 2>/dev/null || true && rm -rf \"${XDG_STATE_HOME:-$HOME/.local/state}/pti-project/besu-local\"",
+    "check": "tsc -b"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.90.21",
+    "ethers": "^6.15.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.1",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "tailwindcss": "^4.2.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1"
+  }
+}

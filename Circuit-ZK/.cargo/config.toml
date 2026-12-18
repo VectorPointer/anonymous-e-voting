@@ -1,0 +1,10 @@
+# The canonical circuit parameters live in `Shared/crypto/build-spec.json`.
+# `crypto-core/build.rs` reads that file directly, so plain `cargo build`,
+# `cargo test`, and `cargo bench` all stay in sync without any duplication here.
+#
+# To override a value for a one-off bench or experiment, set the env var inline:
+#
+#   NUM_CANDIDATES=20 cargo bench --bench vote_pipeline
+#
+# Permanent changes belong in `build-spec.json` and require recompilation plus
+# a fresh Groth16 setup (setup_vote / setup).

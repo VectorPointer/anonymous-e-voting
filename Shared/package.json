@@ -1,0 +1,5 @@
+{
+  "name": "@pti/shared",
+  "private": true,
+  "type": "module"
+}

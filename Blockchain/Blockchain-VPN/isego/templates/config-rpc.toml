@@ -1,0 +1,46 @@
+# ============================================================================
+# config-rpc.toml — Configuración Besu para el nodo RPC (ISEGO)
+# ============================================================================
+# El nodo RPC NO es validador. Expone el endpoint HTTP para herramientas
+# externas (Backend, Frontend, etc.). Es el único RPC oficial del MVP.
+
+# --- Rutas ------------------------------------------------------------------
+data-path="/opt/besu/data"
+genesis-file="/opt/besu/data/genesis.json"
+node-private-key-file="/opt/besu/data/key"
+static-nodes-file="/opt/besu/data/static-nodes.json"
+
+# --- P2P -------------------------------------------------------------------
+# p2p-host y p2p-port se fijan por elección
+discovery-enabled=false
+nat-method="NONE"
+
+# --- RPC HTTP (habilitado, enlazado a IP WireGuard de ISEGO) ---------------
+rpc-http-enabled=true
+# rpc-http-host se fija por prepare-election.sh con la IP WireGuard de ISEGO (ej: 10.10.0.1).
+# NUNCA debe ser "0.0.0.0" en produccion: eso expondria el RPC a internet publico.
+# rpc-http-host se fija por elección (IP WG de ISEGO)
+rpc-http-port=8545
+# ADMIN esta incluido porque el RPC esta bind a la IP WireGuard de ISEGO, no a internet.
+# Si el RPC se expusiera publicamente o a traves de un proxy sin autenticacion,
+# ADMIN deberia eliminarse de esta lista (permite listar peers, cambiar log level, etc).
+rpc-http-api=["ETH","NET","WEB3","QBFT","ADMIN"]
+# host-allowlist=["*"] y cors-origins=["*"] son aceptables SOLO porque el RPC
+# esta bind a la IP WireGuard y no es accesible desde internet.
+# Si se aniade un proxy publico para auditoria, host-allowlist debe restringirse
+# al hostname del proxy y cors-origins a los dominios del frontend de auditoria.
+host-allowlist=["*"]
+rpc-http-cors-origins=["*"]
+revert-reason-enabled=true
+
+# --- RPC WebSocket (desactivado en MVP) -------------------------------------
+rpc-ws-enabled=false
+
+# --- Metricas (desactivadas en MVP) -----------------------------------------
+metrics-enabled=false
+
+# --- Sincronizacion ---------------------------------------------------------
+sync-mode="FULL"
+
+# --- Operacion --------------------------------------------------------------
+# min-gas-price y logging se inyectan por prepare-election.sh

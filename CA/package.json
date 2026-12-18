@@ -1,0 +1,51 @@
+{
+  "name": "ca-backend",
+  "version": "1.0.0",
+  "description": "Modul relacionat amb la Cens Authority",
+  "type": "module",
+  "scripts": {
+    "setup": "node ../scripts/module-setup.mjs CA",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "docker:build": "docker compose build",
+    "docker:start": "docker compose up -d",
+    "docker:stop": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:db:start": "docker compose up -d postgres",
+    "docker:db:stop": "docker compose stop postgres",
+    "start": "bash ./dev.sh start",
+    "stop": "bash ./dev.sh stop",
+    "restart": "bash ./dev.sh restart",
+    "status": "bash ./dev.sh status",
+    "logs": "bash ./dev.sh logs",
+    "test": "vitest run"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.3.2",
+    "fast-csv": "^5.0.5",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.20.0",
+    "pino": "^10.3.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/pg": "^8.18.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.1"
+  },
+  "eslintConfig": {
+    "extends": "standard"
+  }
+}

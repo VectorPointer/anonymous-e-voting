@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members  = [
+    "crypto-core",
+]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+
+[profile.release]
+# Harden production artifacts while keeping bench/profile tooling usable below.
+debug = false
+overflow-checks = true
+panic = "abort"
+strip = "symbols"
+
+[profile.bench]
+debug = true
+strip = "none"

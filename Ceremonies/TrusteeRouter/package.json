@@ -1,0 +1,7 @@
+{
+  "name": "trustee-router",
+  "version": "1.0.0",
+  "description": "Isego-hosted ceremony router for DKG and Threshold Tally. Source module — managed by the Ceremonies package.",
+  "private": true,
+  "type": "module"
+}

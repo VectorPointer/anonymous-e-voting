@@ -1,0 +1,5 @@
+export { ElectionGatePage } from './ElectionGatePage'
+export { VoterRegisterPage as RegisterPage } from './VoterRegisterPage'
+export { MerklePathPage } from './MerklePathPage'
+export { VotePage } from './VotePage'
+export { VerifyPage } from './VerifyPage'

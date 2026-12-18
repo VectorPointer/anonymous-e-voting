@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: isego-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-isego}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-isego_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-isego}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-isego}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ..
+      dockerfile: DevOps/docker/workspace-services.Dockerfile
+      target: backend-production
+    container_name: isego-backend
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-isego}:${POSTGRES_PASSWORD:-isego_dev_password}@postgres:5432/${POSTGRES_DB:-isego}
+      PORT: 3000
+    command: ["sh", "-c", "npm run -s db:sync && node dist/index.js"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./public-artifacts:/workspace/Backend/public-artifacts
+      - ../.cache:/workspace/.cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  postgres_data:
+    driver: local

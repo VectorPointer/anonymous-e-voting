@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: isego-relayer-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-isego_relayer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-isego_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-isego_relayer}
+    ports:
+      - "${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - relayer_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-isego_relayer}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  relayer:
+    build:
+      context: ../..
+      dockerfile: docker/workspace-services.Dockerfile
+      target: relayer-production
+    container_name: isego-relayer
+    restart: unless-stopped
+    init: true
+    network_mode: host
+    extra_hosts:
+      - "host.docker.internal:127.0.0.1"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-isego_relayer}:${POSTGRES_PASSWORD:-isego_dev_password}@127.0.0.1:${POSTGRES_PORT:-5434}/${POSTGRES_DB:-isego_relayer}
+      BACKEND_BASE_URL: ${BACKEND_BASE_URL:-http://127.0.0.1:3000}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key-change-in-production-min32chars}
+      RELAYER_REGISTRY_PATH: ../../.cache/relayer/registry.json
+      RELAYER_RECEIPT_SIGNING_KEY: ${RELAYER_RECEIPT_SIGNING_KEY:-dev-relayer-receipt-signing-key-change-in-production}
+    volumes:
+      - ../../Backend/public-artifacts:/workspace/Backend/public-artifacts:ro
+      - ../../.cache:/workspace/.cache
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:${PORT:-4001}/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  relayer_postgres_data:
+    driver: local

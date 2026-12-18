@@ -1,0 +1,6 @@
+{
+  "email": "admin.testing@isego.local",
+  "password": "TestingAdmin123!",
+  "name": "Testing Admin",
+  "resetPasswordOnBoot": true
+}

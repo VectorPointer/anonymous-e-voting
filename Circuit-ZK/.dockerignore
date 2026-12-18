@@ -1,0 +1,11 @@
+.git
+.node-version
+.nvmrc
+artifacts
+cache
+core
+core.*
+crypto-core/pkg-node
+crypto-core/target
+node_modules
+target

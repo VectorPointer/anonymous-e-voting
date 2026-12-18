@@ -1,0 +1,40 @@
+{
+  "name": "pti-project-workspace",
+  "private": true,
+  "workspaces": [
+    "Backend",
+    "Blockchain",
+    "Blockchain/Relayer",
+    "CA",
+    "Ceremonies",
+    "Circuit-ZK",
+    "Circuit-ZK/crypto-core",
+    "Frontend",
+    "Shared",
+    "Shared/cli",
+    "Shared/ui"
+  ],
+  "scripts": {
+    "dev": "npm run backend -- start && npm run ca -- start && npm run frontend -- start && npm run relayer -- start",
+    "start": "npm run backend -- start && npm run ca -- start && npm run frontend -- start && npm run relayer -- start",
+    "stop": "npm run relayer -- stop && npm run frontend -- stop && npm run ca -- stop && npm run backend -- stop",
+    "docker:start": "docker compose -p pti-project -f docker/deploy.compose.yml --env-file docker/.env up -d --build",
+    "docker:stop": "docker compose -p pti-project -f docker/deploy.compose.yml --env-file docker/.env down",
+    "smoke-test": "bash scripts/smoke-test.sh",
+    "db:start": "npm run backend -- docker:db:start && npm run ca -- docker:db:start && npm run relayer -- docker:db:start",
+    "db:stop": "npm run relayer -- docker:db:stop && npm run ca -- docker:db:stop && npm run backend -- docker:db:stop",
+
+    "backend": "npm run -w isego-backend",
+    "blockchain": "npm run -w isego-auditor-explorer",
+    "ca": "npm run -w ca-backend",
+    "circuit-zk": "npm run -w circuit-zk-blockchain",
+    "crypto-core": "npm run -w crypto-core",
+    "frontend": "npm run -w isego-frontend",
+    "relayer": "npm run -w relayer",
+    "ceremonies": "npm run -w ceremonies",
+
+    "pti": "node --experimental-strip-types scripts/pti/pti.mjs",
+    "setup": "node scripts/setup-workspace.mjs",
+    "setup:smoke": "node scripts/setup-workspace.mjs --smoke"
+  }
+}

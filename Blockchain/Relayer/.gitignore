@@ -1,0 +1,28 @@
+node_modules/
+dist/
+*.local
+
+# Editor
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build cache
+*.tsbuildinfo
+
+# Dev runtime artefacts
+.relayer-dev.pid
+.relayer-dev.log

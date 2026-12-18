@@ -1,0 +1,11 @@
+{
+  "name": "relayer-restart",
+  "mode": "development-local",
+  "trustees": ["empresa", "auditoria", "isego"],
+  "threshold": 2,
+  "census": "CA/test/example-census.csv",
+  "vote": {
+    "voter": "demo-voter-1",
+    "option": 0
+  }
+}

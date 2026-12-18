@@ -1,0 +1,173 @@
+# Deploy compose — serves a production build on the LAN so a device
+# on the same Wi-Fi network can reach it.
+#
+# Prerequisites:
+#   • Dev databases are already running  (npm run start:all or dev.sh start).
+#   • The vote-stack has been deployed    (npm run deploy:vote-stack).
+#
+# Quick start (auto-detects LAN IP):
+#   bash dev.sh up
+#
+# Manual override:
+#   LAN_IP=192.168.1.42 bash dev.sh up
+
+services:
+
+  # ── Backend ───────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/workspace-services.Dockerfile
+      target: backend-production
+      network: host
+      args:
+        CRYPTO_CORE_SOURCE: local
+    container_name: isego-deploy-backend
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+    networks:
+      - default
+      - backend_db
+    env_file:
+      - ../Backend/.env
+    environment:
+      DATABASE_URL: postgresql://isego:isego_dev_password@${BACKEND_DB_HOST:-host.docker.internal}:5433/isego
+      NODE_ENV: production
+      CHAIN_ID: ${BACKEND_CHAIN_ID:-1337}
+      # Disable async admin job polling by default to avoid noisy crash-loops when
+      # the job tables have not been synced in the local database yet.
+      JOBS_DISABLED: ${DEPLOY_JOBS_DISABLED:-true}
+      # Public URLs embedded in election bundles — must use the LAN IP so the
+      # device's browser can reach them.
+      PUBLIC_BASE_URL: https://${LAN_IP:-localhost}:5173
+      INTERNAL_PUBLIC_BASE_URL: http://backend:3000
+      CA_BASE_URL: http://ca:4000
+      CA_PUBLIC_URL: https://${LAN_IP:-localhost}:5173
+      RELAYER_BASE_URL: http://relayer:4001
+      RELAYER_PUBLIC_URL: https://${LAN_IP:-localhost}:5173
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key-change-in-production-min32chars}
+      # In localhost dev the Besu RPC binds to 0.0.0.0 so it is reachable from
+      # inside Docker containers via host.docker.internal.
+      BESU_RPC_URL: ${BACKEND_BESU_RPC_URL:-http://host.docker.internal:8545}
+      # allow both desktop (localhost:5173) and LAN (lan ip:5173) origins.
+      cors_origin: https://localhost:5173,https://${LAN_IP:-localhost}:5173,http://localhost:5173,http://${LAN_IP:-localhost}:5173
+    command: ["node", "dist/index.js"]
+    restart: unless-stopped
+
+  # ── CA ────────────────────────────────────────────────────────────────────
+  ca:
+    build:
+      context: ..
+      dockerfile: docker/workspace-services.Dockerfile
+      target: ca-production
+      network: host
+      args:
+        CRYPTO_CORE_SOURCE: local
+    container_name: isego-deploy-ca
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "4000:4000"
+    networks:
+      - default
+      - ca_db
+    env_file:
+      - ../CA/.env
+    environment:
+      DATABASE_URL: postgresql://isego_ca:isego_ca_dev_password@${CA_DB_HOST:-host.docker.internal}:5435/isego_ca
+      NODE_ENV: production
+      CORS_ORIGIN: https://localhost:5173,https://${LAN_IP:-localhost}:5173,http://localhost:5173,http://${LAN_IP:-localhost}:5173
+      ISEGO_BACKEND_URL: http://backend:3000
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key-change-in-production-min32chars}
+    restart: unless-stopped
+
+  # ── Relayer ───────────────────────────────────────────────────────────────
+  relayer:
+    build:
+      context: ..
+      dockerfile: docker/workspace-services.Dockerfile
+      target: relayer-production
+      network: host
+      args:
+        CRYPTO_CORE_SOURCE: local
+    container_name: isego-deploy-relayer
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "4001:4001"
+    networks:
+      - default
+      - relayer_db
+    env_file:
+      - ../Blockchain/Relayer/.env
+    environment:
+      DATABASE_URL: postgresql://isego_relayer:isego_dev_password@${RELAYER_DB_HOST:-host.docker.internal}:5434/isego_relayer
+      NODE_ENV: production
+      BACKEND_BASE_URL: ${RELAYER_BACKEND_BASE_URL:-http://backend:3000}
+      BESU_RPC_URL: ${RELAYER_BESU_RPC_URL:-http://host.docker.internal:8545}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key-change-in-production-min32chars}
+      RELAYER_REGISTRY_PATH: ${RELAYER_REGISTRY_PATH:-../../.cache/relayer/registry.json}
+      RELAYER_RECEIPT_SIGNING_KEY: ${RELAYER_RECEIPT_SIGNING_KEY:-dev-relayer-receipt-signing-key-change-in-production}
+    volumes:
+      - ../Backend/public-artifacts:/workspace/Backend/public-artifacts:ro
+      - ../.cache:/workspace/.cache
+    restart: unless-stopped
+
+  # ── Frontend ──────────────────────────────────────────────────────────────
+  # Production build (nginx). VITE_* vars are baked in at build time.
+  # The image must be rebuilt when LAN_IP changes: docker compose ... up --build
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/workspace-services.Dockerfile
+      target: frontend-production
+      network: host
+      args:
+        CRYPTO_CORE_SOURCE: local
+        VITE_BACKEND_URL: ""
+        VITE_CA_URL: /ca
+    container_name: isego-deploy-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    # Bridge mode is fine — nginx only serves static files; it makes no outbound calls.
+    ports:
+      - "5173:443"
+    volumes:
+      - ${DEPLOY_TLS_DIR:-../.cache/dev-https}:/etc/nginx/certs:ro
+    restart: unless-stopped
+
+  # ── Blockchain Audit ──────────────────────────────────────────────────────
+  blockchain-audit:
+    build:
+      context: ..
+      dockerfile: docker/workspace-services.Dockerfile
+      target: blockchain-audit-production
+      network: host
+      args:
+        BESU_RPC_URL: ${BLOCKCHAIN_BESU_RPC_URL:-http://host.docker.internal:8545}
+    container_name: isego-deploy-blockchain-audit
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "4174:80"
+    restart: unless-stopped
+
+networks:
+  backend_db:
+    external: true
+    name: backend_default
+  ca_db:
+    external: true
+    name: ca_default
+  relayer_db:
+    external: true
+    name: relayer_default

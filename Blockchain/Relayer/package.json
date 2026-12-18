@@ -1,0 +1,45 @@
+{
+  "name": "relayer",
+  "version": "1.0.0",
+  "description": "Modul relacionat amb el Relayer pels vots cap a la Blockchain",
+  "main": "dist/server.js",
+  "scripts": {
+    "setup": "node ../../scripts/module-setup.mjs Relayer",
+    "dev": "tsx watch src/server.ts",
+    "docker:build": "docker compose build",
+    "docker:start": "docker compose up -d",
+    "docker:stop": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:db:start": "docker compose up -d postgres",
+    "docker:db:stop": "docker compose stop postgres",
+    "start": "bash ./dev.sh start",
+    "stop": "bash ./dev.sh stop",
+    "restart": "bash ./dev.sh restart",
+    "status": "bash ./dev.sh status",
+    "logs": "bash ./dev.sh logs",
+    "registry:init": "node scripts/relayer-registry.mjs init",
+    "registry:upsert": "node scripts/relayer-registry.mjs upsert-chain",
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "test": "node --import tsx --test test/**/*.test.ts && npm run check"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "ethers": "^6.16.0",
+    "express": "^5.2.1",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.5.0",
+    "@types/pg": "^8.15.6",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,28 @@
+node_modules/
+dist/
+*.local
+
+# Editor
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+testing/*.local.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build cache
+*.tsbuildinfo
+
+# Docker volumes
+postgres_data/

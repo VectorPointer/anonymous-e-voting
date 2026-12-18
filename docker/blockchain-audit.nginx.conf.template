@@ -1,0 +1,28 @@
+server {
+  listen 80;
+  server_name _;
+
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+
+  # NOTE: This proxy passes JSON-RPC requests to the internal Besu RPC node
+  # (which is only reachable via WireGuard VPN — never exposed directly to the internet).
+  # All methods are forwarded without filtering.
+  # If this endpoint is made publicly accessible for audit purposes, restrict
+  # to read-only methods only: eth_call, eth_getLogs, eth_getTransactionReceipt,
+  # net_peerCount, eth_blockNumber, eth_chainId, qbft_getValidatorsByBlockNumber.
+  # The ADMIN API (admin_peers, admin_changeLogLevel, etc.) must NEVER be
+  # reachable through this proxy.
+  location /rpc {
+    proxy_pass ${BESU_RPC_URL};
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}

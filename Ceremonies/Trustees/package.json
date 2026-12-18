@@ -1,0 +1,43 @@
+{
+  "name": "trustees",
+  "version": "2.0.0",
+  "description": "DKG ceremony module for distributed tally key generation.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "bash setup.sh",
+    "start": "bash ./dev.sh start",
+    "stop": "bash ./dev.sh stop",
+    "restart": "bash ./dev.sh restart",
+    "status": "bash ./dev.sh status",
+    "logs": "bash ./dev.sh logs",
+    "relay": "tsx src/cli/relay.ts",
+    "relay:healthcheck": "tsx src/cli/relay-healthcheck.ts",
+    "trustee": "tsx src/cli/trustee.ts",
+    "tally:trustee": "tsx src/cli/trustee-tally.ts",
+    "dkg:start": "bash ./dkg-bg.sh start",
+    "dkg:stop": "bash ./dkg-bg.sh stop",
+    "dkg:status": "bash ./dkg-bg.sh status",
+    "dkg:logs": "bash ./dkg-bg.sh logs",
+    "dkg:import": "bash ./import-dkg-artifact.sh",
+    "check": "tsc --noEmit",
+    "test": "node --import tsx --test test/dkg-ceremony.test.ts",
+    "test:quick": "node --import tsx --test --test-timeout 30000 test/dkg-ceremony.test.ts",
+    "docker:render": "node scripts/render-compose.mjs",
+    "docker:build": "docker compose build",
+    "docker:start": "docker compose up -d",
+    "docker:stop": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  },
+  "dependencies": {
+    "crypto-core": "file:../../Circuit-ZK/crypto-core/pkg/node",
+    "ws": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.4"
+  }
+}

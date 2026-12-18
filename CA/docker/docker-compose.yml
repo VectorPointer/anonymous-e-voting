@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: isego-ca-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-isego_ca}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-isego_ca}
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - ca_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-isego_ca}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ca:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: production
+    container_name: isego-ca
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ../.env
+    ports:
+      - "${PORT:-4000}:4000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-isego_ca}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-isego_ca}
+      PORT: 4000
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  ca_postgres_data:
+    driver: local

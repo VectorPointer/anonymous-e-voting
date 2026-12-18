@@ -1,0 +1,9 @@
+export const ELECTION_STATES = Object.freeze(['SETUP', 'REGISTRATION', 'VOTING', 'TALLYING', 'CLOSED'])
+export const EFFECTIVE_ELECTION_STATES = Object.freeze([...ELECTION_STATES, 'CONFIGURING', 'SCHEDULED'])
+export const ELECTION_TIERS = Object.freeze(['free', 'premium'])
+export const CHAIN_TIERS = ELECTION_TIERS
+export const CHAIN_PROFILES = Object.freeze(['shared', 'dedicated'])
+export const CENSUS_SNAPSHOT_STATES = Object.freeze(['UNFROZEN', 'FROZEN_UNANCHORED', 'ANCHORED', 'INVALID'])
+export const ELECTION_ROLES = Object.freeze(['ADMIN', 'VOTER', 'AUDITOR'])
+export const VOTER_ACCESS_MODES = Object.freeze(['csv-upload'])
+export const AUTH_PROVIDER_IDS = Object.freeze(['password', 'google'])

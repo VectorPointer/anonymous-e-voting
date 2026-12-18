@@ -1,0 +1,16 @@
+export const APP_ROUTES = {
+  home: '/',
+  login: '/login',
+  register: '/register',
+  dashboard: '/dashboard',
+  workspace: '/workspace',
+  auditorHome: '/auditor',
+  newElection: '/workspace/e/new',
+  election: (electionId: string) => `/workspace/e/${encodeURIComponent(electionId)}`,
+  voterElection: (electionId: string) => `/e/${encodeURIComponent(electionId)}`,
+  voterRegister: (electionId: string) => `/e/${encodeURIComponent(electionId)}/register`,
+  voterMerklePath: (electionId: string) => `/e/${encodeURIComponent(electionId)}/path`,
+  voterVote: (electionId: string) => `/e/${encodeURIComponent(electionId)}/vote`,
+  voterVerify: (electionId: string) => `/e/${encodeURIComponent(electionId)}/verify`,
+  auditorElection: (electionId: string) => `/auditor/e/${encodeURIComponent(electionId)}`,
+} as const

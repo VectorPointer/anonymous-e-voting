@@ -1,0 +1,50 @@
+{
+  "name": "circuit-zk-blockchain",
+  "version": "1.0.0",
+  "description": "Hardhat project for Circuit-ZK smart contracts",
+  "type": "module",
+  "engines": {
+    "node": "^22.10.0 || ^24.0.0 || ^26.0.0",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "setup": "node ./scripts/setup.mjs",
+    "doctor": "node ./scripts/setup.mjs doctor",
+    "build:crypto-core": "node ./scripts/build-crypto-core.mjs",
+    "sync:contracts": "node ./scripts/sync-blockchain-contracts.mjs",
+    "compile": "npm run sync:contracts && node ./scripts/run-hardhat.mjs compile",
+    "test": "npm run sync:contracts && node ./scripts/run-hardhat.mjs test",
+    "test:contracts": "npm run sync:contracts && node ./scripts/run-hardhat.mjs test test/votingContract.test.js",
+    "test:integration-api": "npm run sync:contracts && node ./scripts/run-hardhat.mjs test test/integrationApi.test.js",
+    "test:rust": "cargo test -p crypto-core --tests",
+    "lint:rust": "cargo clippy -p crypto-core --tests --benches -- -D warnings",
+    "audit:rust": "cargo audit",
+    "unsafe:rust": "cargo geiger -p crypto-core",
+    "bench:vote-pipeline": "cargo bench --manifest-path crypto-core/Cargo.toml --bench vote_pipeline",
+    "bench:component-costs": "cargo bench --manifest-path crypto-core/Cargo.toml --bench component_costs",
+    "flamegraph:bench": "node ./scripts/run-flamegraph-bench.mjs",
+    "flamegraph:vote-pipeline": "node ./scripts/run-flamegraph-bench.mjs vote_pipeline",
+    "flamegraph:component-costs": "node ./scripts/run-flamegraph-bench.mjs component_costs",
+    "coverage": "npm run sync:contracts && node ./scripts/run-hardhat.mjs test --coverage",
+    "node": "node ./scripts/run-hardhat.mjs node",
+    "deploy:local": "npm run sync:contracts && node ./scripts/run-hardhat.mjs run scripts/deploy.js --network localhost",
+    "deploy:sepolia": "npm run sync:contracts && node ./scripts/run-hardhat.mjs run scripts/deploy.js --network sepolia"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "4.0.6",
+    "@nomicfoundation/hardhat-ethers-chai-matchers": "3.0.3",
+    "@nomicfoundation/hardhat-mocha": "3.0.13",
+    "chai": "^6.2.2",
+    "dotenv": "^17.2.3",
+    "ethers": "^6.14.0",
+    "hardhat": "3.1.12",
+    "mocha": "^11.3.0",
+    "solc": "^0.8.34"
+  },
+  "overrides": {
+    "diff": "8.0.3",
+    "glob": "13.0.6",
+    "serialize-javascript": "7.0.4",
+    "tmp": "0.2.5"
+  }
+}

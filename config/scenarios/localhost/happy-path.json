@@ -1,0 +1,11 @@
+{
+  "name": "happy-path",
+  "mode": "development-local",
+  "trustees": ["empresa", "auditoria", "isego"],
+  "threshold": 2,
+  "census": "CA/test/demo-census.csv",
+  "vote": {
+    "voter": "alice",
+    "option": 0
+  }
+}

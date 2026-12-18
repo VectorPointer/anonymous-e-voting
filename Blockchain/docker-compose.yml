@@ -1,0 +1,26 @@
+services:
+  blockchain-audit:
+    build:
+      context: ..
+      dockerfile: docker/workspace-services.Dockerfile
+      target: blockchain-audit-production
+      args:
+        BESU_RPC_URL: ${BESU_RPC_URL:-http://host.docker.internal:8545}
+        VITE_ELECTION_ADDRESS: ${VITE_ELECTION_ADDRESS:-}
+        VITE_VERIFIER_ADDRESS: ${VITE_VERIFIER_ADDRESS:-}
+        VITE_REFRESH_INTERVAL_MS: ${VITE_REFRESH_INTERVAL_MS:-2500}
+    container_name: isego-blockchain-audit
+    restart: unless-stopped
+    init: true
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "${BLOCKCHAIN_AUDIT_PORT:-4175}:80"
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

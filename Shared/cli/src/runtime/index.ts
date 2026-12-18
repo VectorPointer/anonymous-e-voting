@@ -1,0 +1,7 @@
+export { runOp, basePlanSteps, applyShFallback, shFallbackOp } from './op-runner.ts'
+export type { OpDefinition, ApplyContext, Apply, ApplyResult, RunOpDeps } from './op-runner.ts'
+export { parseFlags, getRestFlag } from './parse-flags.ts'
+export type { ParsedFlags }   from './parse-flags.ts'
+export { loadConfig }         from './load-config.ts'
+export type { LoadedConfig }  from './load-config.ts'
+export { shFallback }         from './sh-fallback.ts'

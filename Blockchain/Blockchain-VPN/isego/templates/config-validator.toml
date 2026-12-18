@@ -1,0 +1,32 @@
+# ============================================================================
+# config-validator.toml — Configuración Besu para validadores QBFT
+# ============================================================================
+# Plantilla compartida por todos los validadores (ISEGO-1, ISEGO-2,
+# Empresa, Auditora). prepare-election.sh genera la versión final
+# con IPs y puertos reales por elección y rol.
+
+# --- Rutas ------------------------------------------------------------------
+data-path="/opt/besu/data"
+genesis-file="/opt/besu/data/genesis.json"
+node-private-key-file="/opt/besu/data/key"
+static-nodes-file="/opt/besu/data/static-nodes.json"
+
+# --- P2P -------------------------------------------------------------------
+# p2p-host y p2p-port se fijan por elección y rol
+discovery-enabled=false
+nat-method="NONE"
+
+# --- RPC (desactivado en validadores) --------------------------------------
+# Empresa y Auditora NO exponen RPC público.
+# Si se necesita salud local, habilitar solo en 127.0.0.1.
+rpc-http-enabled=false
+rpc-ws-enabled=false
+
+# --- Metricas (desactivadas en MVP) -----------------------------------------
+metrics-enabled=false
+
+# --- Sincronizacion ---------------------------------------------------------
+sync-mode="FULL"
+
+# --- Operacion --------------------------------------------------------------
+# min-gas-price y logging se inyectan por prepare-election.sh

@@ -1,0 +1,5 @@
+node_modules
+dist
+.env
+.ca-dev.log
+.ca-dev.pid

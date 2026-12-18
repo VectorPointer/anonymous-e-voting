@@ -1,0 +1,25 @@
+{
+  "name": "crypto-core",
+  "version": "0.1.0",
+  "description": "Node wrapper for the crypto-core WebAssembly build",
+  "main": "./pkg/node/crypto_core.js",
+  "exports": {
+    ".": "./pkg/node/crypto_core.js",
+    "./web": {
+      "types": "./web/browser.d.ts",
+      "default": "./web/browser.mjs"
+    },
+    "./identity-store": {
+      "types": "./web/identity-store.d.ts",
+      "default": "./web/identity-store.mjs"
+    }
+  },
+  "files": [
+    "pkg",
+    "web"
+  ],
+  "scripts": {
+    "build:web": "XDG_CACHE_HOME=\"${INIT_CWD:-$PWD}/.cache\" wasm-pack build --target web --out-dir pkg/web --no-opt",
+    "build:node": "XDG_CACHE_HOME=\"${INIT_CWD:-$PWD}/.cache\" wasm-pack build --target nodejs --out-dir pkg/node --no-opt"
+  }
+}
